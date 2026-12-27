@@ -1,6 +1,6 @@
 node_modules/
 dist/
-test/dem/
+test/dem
 test/shots/
 test/*.jpg
 test/geo.out.mjs

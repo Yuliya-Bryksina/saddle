@@ -23,6 +23,7 @@ function App() {
     {s.update && !r.on && <button class="toast" style={{ textAlign: 'left' }} onClick={() => { s.update.postMessage('go'); }}>A new version is ready. Tap to update.</button>}
   </>;
 }
+let started = false;
 async function boot() {
   const sab = document.createElement('div'); sab.style.cssText = 'position:fixed;height:env(safe-area-inset-bottom,0px)'; document.body.append(sab);
   document.documentElement.style.setProperty('--sab', sab.offsetHeight); sab.remove();
@@ -31,7 +32,7 @@ async function boot() {
   app.set({ trips, routes, regions, first: !view });
   initMap(document.getElementById('map'), view).then(() => { const d = app.get().data; if (d) { setDoc(d, app.get().mode); setStays(d.stays); } });
   const on = await resume();
-  render(<App />, document.getElementById('ui'));
+  render(<App />, document.getElementById('ui')); started = true;
   if (on) go('go');
   let stays = null;
   loadAll((d) => { app.set({ data: d, error: '' }); if (d.stays !== stays) { stays = d.stays; setStays(d.stays); } }).catch((e) => app.set({ error: navigator.onLine === false ? 'The first start needs the internet.' : /fetch|load failed/i.test(e.message) ? 'Check the internet connection.' : e.message }));
@@ -40,7 +41,7 @@ boot().catch((e) => { console.error(e); const b = document.querySelector('.boot'
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   let fresh = false;
   navigator.serviceWorker.register('sw.js').then((r) => {
-    const ready = (w) => w && navigator.serviceWorker.controller && app.set({ update: w });
+    const ready = (w) => w && navigator.serviceWorker.controller && (app.set({ update: w }), !started && w.postMessage('go')); // a version that did not start replaces itself
     ready(r.waiting);
     r.addEventListener('updatefound', () => { const w = r.installing; w?.addEventListener('statechange', () => w.state === 'installed' && ready(w)); });
     document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && r.update().catch(() => {}));

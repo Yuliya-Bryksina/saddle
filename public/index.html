@@ -21,5 +21,14 @@
 <div id="map"></div>
 <div id="ui"><div class="boot"><span class="spin" role="status" aria-label="Opening"></span></div></div>
 <script type="module" src="app.js"></script>
+<script>
+// If the app has not opened after 12 seconds, offer to fetch it again. Saved trips and maps are kept.
+setTimeout(function () {
+  var b = document.querySelector('.boot'); if (!b) return;
+  var d = document.createElement('button'); d.textContent = 'Not opening? Load the app again'; d.className = 'btn ink'; d.style.cssText = 'position:absolute;left:24px;right:24px;bottom:60px';
+  d.onclick = function () { Promise.all([navigator.serviceWorker ? navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }) : 0, window.caches ? caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }) : 0]).finally(function () { location.reload(); }); };
+  b.appendChild(d);
+}, 12000);
+</script>
 </body>
 </html>
