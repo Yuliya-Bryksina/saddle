@@ -7,7 +7,13 @@ export async function forecast(points) {
     latitude: points.map((p) => p.at[1].toFixed(4)).join(), longitude: points.map((p) => p.at[0].toFixed(4)).join(), elevation: points.map((p) => Math.round(p.ele)).join(),
     hourly: 'temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m', daily: 'sunrise,sunset', timezone: 'Pacific/Auckland', forecast_days: '7'
   });
-  const r = await fetch('https://api.open-meteo.com/v1/forecast?' + q), j = await r.json();
+  let r, j;
+  for (let go = 0; ; go++) { // mobile signal drops requests, so try three times before giving up
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 12000);
+    try { r = await fetch('https://api.open-meteo.com/v1/forecast?' + q, { signal: ctl.signal }); j = await r.json(); break; }
+    catch { if (go === 2 || navigator.onLine === false) throw new Error('The forecast did not load.'); await new Promise((ok) => setTimeout(ok, 700 * (go + 1))); }
+    finally { clearTimeout(t); }
+  }
   if (!r.ok || j.error) throw new Error(/limit/i.test(j.reason || '') ? 'The free forecast service is busy. Try again later.' : 'The forecast did not load.');
   const v = (Array.isArray(j) ? j : [j]).map((x) => ({ h: x.hourly, d: x.daily }));
   cache.set(key, { t: Date.now(), v });

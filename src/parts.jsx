@@ -40,7 +40,7 @@ export function Profile({ prof, w = 358, h = 92, color, tint, at, done, onScrub,
   if (here != null) { let i = prof.d.findIndex((d) => d >= here); if (i < 0) i = prof.d.length - 1; hy = Y(prof.e[i]); }
   const passed = done != null ? idx.filter((i) => prof.d[i] <= done) : null;
   const hx = here != null ? X(here) : 0, gx = Math.max(16, Math.min(w - 16, hx));
-  return <div class="profile" style={{ height: h + (onScrub ? 22 : 2) + 'px' }}>
+  return <div class="profile">
     <svg viewBox={`0 0 ${w} ${h + (onScrub ? 22 : 2)}`} width="100%" role="img" aria-label={label || `Elevation from ${Math.round(prof.min)} to ${Math.round(prof.max)} metres`} style={{ overflow: 'visible', display: 'block' }}>
       <path d={`${full}L${w} ${base}L0 ${base}Z`} fill={tint} /><path d={full} fill="none" stroke={color} stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
       {passed?.length > 1 && <><path d={`${line(passed)}L${hx.toFixed(1)} ${base}L0 ${base}Z`} fill="#C9D8CF" /><path d={line(passed)} fill="none" stroke="#14382D" stroke-width="3" stroke-linejoin="round" /></>}

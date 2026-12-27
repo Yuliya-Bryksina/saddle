@@ -185,7 +185,8 @@ export function Plan({ id }) {
     const mid = len / 2; if (out.every((q) => Math.abs(q.d - mid) > len * 0.17)) out.push(mk('Halfway', mid));
     out.push(mk('Finish', len)); return out.sort((a, b) => a.d - b.d);
   }, [pr]);
-  useEffect(() => { if (stops) { setFerr(''); forecast(stops).then(setF, (e) => setFerr(navigator.onLine === false ? 'No connection, so no forecast.' : e.message)); } }, [stops]);
+  const ask4 = () => { setFerr(''); forecast(stops).then(setF, (e) => setFerr(navigator.onLine === false ? 'No connection, so no forecast.' : e.message)); };
+  useEffect(() => { if (stops) ask4(); }, [stops]);
   if (!track) return null;
   const key = dayKey(day), got = stops && f ? stops.map((q, i) => wx(f[i], key, hour + q.t)) : null, light = f ? sun(f[0], key) : null;
   const end = tl ? hour + tl.at(-1) : null, dueH = end !== null ? Math.ceil((end + 1.5) * 2) / 2 : null;
@@ -213,7 +214,8 @@ export function Plan({ id }) {
         {!pr && <div class="row sec sm"><span class="spin" />Reading heights along the track</div>}
         {pr && <Profile prof={pr} h={80} color={colorOf(track.mode)} tint={track.mode === 'ride' ? '#DCE8F5' : '#FBE3D4'} marks={stops.slice(1, -1).map((q) => q.d)} />}
         {stops && <div class="stops" style={{ gridTemplateColumns: `repeat(${stops.length},minmax(0,1fr))` }}>{stops.map((q, i) => { const w = got?.[i]; return <div class={`stop ${isBad(w) ? 'bad' : ''}`}><b>{clock(hour + q.t)}</b><em>{q.name}</em><strong>{w ? `${Math.round(w.temp)}°` : '–'}</strong><span>{w ? `${Math.round(w.wind)} km/h` : ' '}</span><span>{w ? `gusts ${Math.round(w.gust)}` : ' '}</span><span>{w ? `rain ${Math.round(w.rain ?? 0)}%` : ' '}</span></div>; })}</div>}
-        {ferr && <div class="note hot"><Icon n="warn" /><span><b>{ferr}</b> Look at the mountain forecast on metservice.com before you go.</span></div>}
+        {ferr && <div class="note hot"><Icon n="warn" /><span><b>{ferr}</b> Look at the mountain forecast on metservice.com before you go. <button class="link" onClick={ask4}>Try again</button></span></div>}
+        {stops && !f && !ferr && <div class="row sec sm"><span class="spin" />Loading the forecast</div>}
         {verdict && <div class={`note ${verdict[0]}`}><Icon n={verdict[1]} /><span><b>{verdict[2]}</b> {verdict[3]}</span></div>}
         <p class="sec sm">Forecast by Open-Meteo. Ridges are often windier, so compare it with MetService.</p>
       </div>

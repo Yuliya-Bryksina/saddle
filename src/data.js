@@ -70,7 +70,7 @@ export async function fullLine(track) {
   return s;
 }
 const POP = {
-  walk: ['tongariro alpine crossing', 'roys peak', 'hooker valley', 'abel tasman coast', 'routeburn track', 'milford track', 'kepler track', 'heaphy track', 'rakiura track', 'lake waikaremoana', 'tongariro northern circuit', 'paparoa track', 'kauaeranga kauri', 'cathedral cove', 'key summit', 'avalanche peak', 'mueller hut', 'rob roy', 'ben lomond', 'taranaki falls', 'tama lakes', 'isthmus peak', 'putangirua pinnacles', 'mt holdsworth - jumbo', 'sealy tarns', 'devils punchbowl', 'pouakai crossing', 'mt robert', 'cape kidnappers', 'mount fyffe', 'mt fyffe'],
+  walk: ['tongariro alpine crossing', 'roys peak', 'hooker valley', 'abel tasman coast', 'routeburn track', 'milford track', 'kepler track', 'heaphy track', 'rakiura track', 'lake waikaremoana', 'tongariro northern circuit', 'paparoa track', 'kauaeranga kauri', 'cathedral cove', 'key summit', 'avalanche peak', 'mueller hut', 'rob roy', 'ben lomond', 'taranaki falls', 'tama lakes', 'isthmus peak', 'putangirua pinnacles', 'mt holdsworth - jumbo', 'sealy tarns', 'devils punchbowl', 'pouakai crossing', 'mt robert', 'cape kidnappers'],
   ride: ['remutaka rail trail', 'timber trail', 'old coach road', 'queen charlotte', 'heaphy', 'old ghost', 'paparoa', '42 traverse', 'moerangi', 'mangapurua', 'st james', 'fishers', 'kaiteriteri', 'alps 2 ocean', 'waikaremoana', 'whirinaki']
 };
 // for each well-known name the closest match, so Kepler Track does not bring every short walk along it
