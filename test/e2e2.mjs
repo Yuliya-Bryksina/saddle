@@ -7,7 +7,7 @@ const R=()=>p.evaluate(()=>{const r=window.__rec.get();return r.trip&&{d:Math.ro
 await p.goto(url);await p.waitForSelector('.item');await p.click('.item >> nth=0');await p.waitForSelector('.profile');
 await p.click('text=Save map');await p.waitForSelector('text=Map saved',{timeout:200000});
 console.log('region',await p.evaluate(()=>window.__app.get().regions.map(r=>[r.name,r.keys.length,(r.bytes/1e6).toFixed(1)+' MB'])));
-await p.click('text=Plan this trip');await p.waitForSelector('.stop strong');await p.click('text=Start navigation');await p.waitForSelector('.panel');await p.waitForTimeout(2500);
+await p.click('text=Plan this trip');await p.waitForSelector('.stop strong');await p.click('text=Start navigation');await p.waitForTimeout(400);{const y=p.locator('dialog[open] >> text="Start now"');if(await y.count())await y.last().click();}await p.waitForSelector('.panel');await p.waitForTimeout(2500);
 const L=TAC[1],walk=async(pts,ms=350)=>{for(const q of pts){await ctx.setGeolocation({longitude:q[0],latitude:q[1],accuracy:6});await p.waitForTimeout(ms);}};
 const path=[];for(let i=0;i<4;i++)for(let k=0;k<6;k++)path.push([L[i][0]+(L[i+1][0]-L[i][0])*k/6,L[i][1]+(L[i+1][1]-L[i][1])*k/6]);
 await p.evaluate(()=>{});await walk(path.filter((_,i)=>i%1===0).slice(0,18),4500);console.log('on route',JSON.stringify(await R()));await shot('20-real');
@@ -16,6 +16,7 @@ await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));st.online=fal
 await p.waitForTimeout(9000);await walk([[175.5874,-39.1424]],1500);
 await p.close();await ctx.setOffline(true);p=await ctx.newPage();hook(p);await p.goto(url);await p.waitForSelector('.panel',{timeout:20000});await p.waitForTimeout(3500);
 r=await R();console.log('resumed offline',JSON.stringify(r));assert(r.on&&r.n>5);
+await walk([[175.58741,-39.14241],[175.58742,-39.14242],[175.58743,-39.14243],[175.58744,-39.14244]],1300);r=await R();console.log('off again after restart',r.off,r.offm);assert(r.off);
 await shot('22-offline',1500);console.log('tile requests while offline',st.seen.filter(u=>/terrarium|openfreemap/.test(u)).length);
 await p.click('.panel button.ink');await p.click('text=Save to logbook');await p.waitForSelector('text=How was the track');await shot('23-trip');
 await p.click('.foot >> text=Done');await shot('24-logbook',1500);
