@@ -1,0 +1,27 @@
+import { chromium } from 'playwright-core'; import { mock, serve } from './fix.mjs'; import fs from 'fs';
+const s=await serve();fs.mkdirSync('test/shots',{recursive:true});
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,geolocation:{longitude:174.8743,latitude:-41.2247,accuracy:12},permissions:['geolocation','clipboard-read','clipboard-write'],timezoneId:'Pacific/Auckland',locale:'en-NZ',serviceWorkers:'allow'});
+const st=await mock(ctx);const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text().slice(0,300)));
+const shot=async(n,w=900)=>{await p.waitForTimeout(w);await p.screenshot({path:`test/shots/${n}.png`});console.log('shot',n);};
+const idle=()=>p.waitForFunction(()=>window.__map()?.areTilesLoaded?.(),null,{timeout:60000}).catch(()=>console.log('tiles slow'));
+await p.goto('http://localhost:8099/saddle/#test');
+await p.waitForSelector('.item');await idle();await shot('01-explore');
+await p.fill('.find input','tongariro');await p.waitForTimeout(300);await shot('02-search',300);
+await p.click('.item >> nth=0');await p.waitForSelector('.profile',{timeout:60000});await idle();await shot('03-track',1500);
+await p.evaluate(()=>{const i=document.querySelector('.profile input');i.value=880;i.dispatchEvent(new Event('input',{bubbles:true}));});await shot('04-track-scrub',500);
+await p.click('text=Plan this trip');await p.waitForSelector('.stop strong');await shot('05-plan',1200);
+await p.evaluate(()=>document.querySelector('.page .scroll').scrollTo(0,9999));await shot('06-plan-bottom',300);
+for(let i=0;i<8;i++)await p.click('[aria-label="Half an hour later"]');await p.evaluate(()=>document.querySelector('.page .scroll').scrollTo(0,0));await shot('07-plan-late',300);
+await p.click('[aria-label=Back]');await p.waitForSelector('text=Try it from home');await p.click('text=Try it from home');await p.waitForSelector('.panel');await p.waitForTimeout(14000);await idle();await shot('08-go-demo');
+console.log('demo',await p.evaluate(()=>{const r=window.__rec.get();return JSON.stringify({d:r.trip.dist|0,up:r.trip.up|0,along:r.prog?.along|0,off:r.prog?.off|0,alt:r.alt|0,offt:r.off,pts:r.trip.pts.length})}));
+await p.click('[aria-label="Pocket mode"]');await shot('09-pocket',300);
+{const h=await p.locator('.hold').boundingBox();await p.mouse.move(h.x+50,h.y+30);await p.mouse.down();await p.waitForTimeout(1200);await p.mouse.up();}
+await p.waitForSelector('.pocket',{state:'detached'});
+await p.click('text=SOS');await shot('10-safety',600);await p.click('[aria-label=Back]');
+await p.waitForTimeout(500);await p.click('.panel button.ink');await shot('11-finish',300);await p.click('text=Save to logbook');await p.waitForSelector('text=How was the track');await idle();await shot('12-trip',1200);
+await p.click('.foot >> text=Done');await idle();await shot('13-logbook',1200);
+await p.click('.tabs >> text=Saved');await shot('14-saved',500);
+await p.click('.tabs >> text=Explore');await p.click('.seg >> text=Ride');await p.waitForTimeout(600);await shot('15-ride');
+console.log('errors',errs.length,[...new Set(errs)].slice(0,8));
+await b.close();s.close();
