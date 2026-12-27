@@ -36,7 +36,7 @@ async function boot() {
   let stays = null;
   loadAll((d) => { app.set({ data: d, error: '' }); if (d.stays !== stays) { stays = d.stays; setStays(d.stays); } }).catch((e) => app.set({ error: navigator.onLine === false ? 'The first start needs the internet.' : /fetch|load failed/i.test(e.message) ? 'Check the internet connection.' : e.message }));
 }
-boot();
+boot().catch((e) => { console.error(e); const b = document.querySelector('.boot'); if (b) { b.textContent = ''; const p = document.createElement('p'); p.style.cssText = 'max-width:300px;text-align:center;padding:16px'; p.textContent = `The app did not start: ${e?.message || e}. Close it, open it again, and send this text if it repeats.`; b.append(p); } });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   let fresh = false;
   navigator.serviceWorker.register('sw.js').then((r) => {

@@ -75,6 +75,7 @@ export function Explore() {
       <div class="chips">{pick ? <button class="chip" onClick={() => setPick(null)}>Show all</button> : [['near', 'Closest'], ['popular', 'Well known'], ['easy', 'Easy'], ['hard', 'Advanced']].map(([k, t]) => <button class="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{t}</button>)}</div>
       <div class="scroll withtabs">
         {stay && <div class="note" style={{ marginBottom: '12px' }}><Icon n="info" /><span><b>{stay.name}</b><br />{[stay.type, stay.beds ? `${stay.beds} bunks` : '', stay.open ? '' : 'not open'].filter(Boolean).join(', ')}{stay.has && <><br />{stay.has}</>}</span></div>}
+        {M.broken && <div class="note hot" style={{ marginBottom: '12px' }}><Icon n="map" /><span><b>This browser can’t draw the map.</b> Tracks, profiles and the forecast still work.</span></div>}
         {!d && !s.error && <div class="note"><span class="spin" /><span>Loading every DOC track in New Zealand. This happens once and takes a few seconds.</span></div>}
         {s.error && !d && <div class="note hot"><Icon n="warn" /><span><b>The tracks did not load.</b> {s.error} <button class="link" onClick={() => location.reload()}>Try again</button></span></div>}
         {d && !shown.length && <p class="sec" style={{ padding: '14px 0' }}>{q ? 'No DOC track with that name. Council tracks are drawn on the map as dashed lines, and any route can be added as a GPX file in Saved.' : 'Nothing here with this filter.'}</p>}

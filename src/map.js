@@ -77,7 +77,15 @@ function addIcons() {
 }
 export const NZ = [[166.2, -47.4], [178.8, -34.3]];
 let ready;
+export let broken = false;
 export function initMap(el, view) {
+  try { return makeMap(el, view); } catch (e) {
+    // no WebGL: lists, profiles, recording and the forecast still work, so every map call becomes a no-op
+    console.warn(e); broken = true; map = new Proxy({}, { get: (_, k) => (k === 'then' ? undefined : () => undefined) });
+    return (ready = new Promise(() => {}));
+  }
+}
+function makeMap(el, view) {
   map = new ml.Map({ container: el, style: style(), attributionControl: false, minZoom: 2.8, maxZoom: 17.5, maxBounds: [[135, -62], [210, -15]], pitchWithRotate: false, dragRotate: false, fadeDuration: 120, ...(view ? { center: view.c, zoom: view.z } : { bounds: NZ, fitBoundsOptions: { padding: { top: 90, left: 10, right: 10, bottom: innerHeight * 0.5 } } }) });
   map.touchPitch.disable();
   map.addControl(new ml.AttributionControl({ compact: true }), 'top-left');
